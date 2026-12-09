@@ -1,0 +1,15 @@
+{
+  "_como": "Copie para minha-tv.json e preencha com a tela de diagnóstico da TV (botão Azul).",
+  "ua": "Mozilla/5.0 (SMART-TV; LINUX; Tizen 8.0) AppleWebKit/537.36 (KHTML, like Gecko) 108.0.5359.1/8.0 TV Safari/537.36",
+  "platform": "Linux armv7l",
+  "tizen": true,
+  "webapis": true,
+  "model": "QN55Q60D",
+  "modelFull": "QN55Q60DAGXZD",
+  "modelCode": "24_PONTUSM_QTV",
+  "firmware": "T-PTMDEUC-1100.0",
+  "infolink": "T-INFOLINK2024-1000",
+  "udPanel": true,
+  "screen": [1920, 1080],
+  "decoding": { "h264_1080p60": "sup+smooth", "h264_1440p60": "sup+smooth", "h265_2160p60": "sup+smooth" }
+}

@@ -21,3 +21,55 @@ Depois faça commit/push de `dist/`. O jsDelivr pode levar até ~12h para atuali
 (ou use `https://purge.jsdelivr.net/gh/guissa182/better-xcloud-tizen/dist/better-xcloud-tizen.js`).
 
 Projeto não oficial, sem vínculo com Microsoft, Xbox ou Samsung.
+
+## Versão para PC (simulando a TV)
+A pasta [`desktop/`](desktop/) tem um app Electron que abre o xbox.com como se fosse a TV:
+user-agent do navegador Tizen, `tizen`/`webapis` simulados (modelo QN55Q60 do ano do perfil),
+viewport 1920×1080 escalada para a janela e o mesmo `dist/better-xcloud-tizen.js`
+injetado no início do documento, como o TizenBrew faz.
+
+```
+cd desktop
+npm install
+npm start
+```
+
+| Teclado    | Controle remoto       |
+|------------|-----------------------|
+| Backspace  | Voltar (10009)¹       |
+| F1         | Vermelho (403)        |
+| F2         | Verde (404)           |
+| F3 / F4    | Amarelo / Azul        |
+| F11        | Tela cheia            |
+| F5         | Recarregar            |
+| F12        | DevTools              |
+
+¹ Dentro de campos de texto o Backspace continua apagando normalmente.
+Os dados de login ficam numa sessão separada (`persist:tizen`), assim a sessão
+do seu navegador não é afetada.
+
+### Perfis de TV (versão do Tizen)
+| Perfil | Ano | Situação |
+|---|---|---|
+| 6.5 | 2022 | xbox.com mostra "Atualização necessária" |
+| 7.0 | 2023 | xbox.com mostra "Atualização necessária" |
+| **8.0** | 2024 | **estável, padrão** |
+| 9.0 | 2025 | funciona (experimental) |
+| 10.0 | 2026 | funciona (experimental, user-agent estimado) |
+
+Troque no painel F3 (item "Perfil da TV", Enter aplica e a janela reabre) ou force pela
+linha de comando: `npm run start:tizen9`, `npm run start:tizen10`, `npx electron . --tizen=8.0`.
+A escolha do painel fica salva; a linha de comando vale só naquela execução.
+
+### Melhorias no PC (F3 / botão Amarelo)
+O Better xCloud ainda não roda no cliente novo (`play.xbox.com`), então o app desktop
+traz suas próprias melhorias em [`desktop/enhancements.js`](desktop/enhancements.js):
+
+- **Flags do próprio site** (aplicadas na configuração que vem no HTML): seletor de
+  resolução com 1440p e modos HQ, HEVC opcional, sem o "SDP hack" que força H.264 Main
+  nas TVs Tizen, overlay de estatísticas e sem vídeo de abertura.
+- **Codec**: prefere H.264 High profile na negociação WebRTC.
+- **Imagem (GPU)**: nitidez (CAS em WebGL), saturação, contraste e brilho.
+
+Itens marcados com ↻ valem depois de recarregar (F5). Os ajustes ficam salvos no
+`localStorage` (`bxDesktop.settings`).

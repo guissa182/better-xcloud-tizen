@@ -1,0 +1,17 @@
+{
+  "name": "better-xcloud-tizen-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Better xCloud no PC simulando uma TV Samsung (Tizen/TizenBrew)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "start:tizen8": "electron . --tizen=8.0",
+    "start:tizen9": "electron . --tizen=9.0",
+    "start:tizen10": "electron . --tizen=10.0"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0"
+  },
+  "license": "MIT"
+}

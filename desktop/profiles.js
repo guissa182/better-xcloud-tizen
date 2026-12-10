@@ -19,7 +19,7 @@ try {
     myTv = JSON.parse(fs.readFileSync(MY_TV_FILE, 'utf8'));
     const m = /Tizen ([\d.]+)/.exec(myTv.ua) || [];
     PROFILES.tv = {
-        year: parseInt(String(myTv.modelCode || '').slice(0, 2), 10) + 2000 || 0,
+        year: myTv.year || (parseInt(String(myTv.modelCode || '').slice(0, 2), 10) + 2000) || 0,
         tizen: m[1] || '?',
         note: `clone da sua TV (${myTv.model || '?'})`,
     };
@@ -46,6 +46,8 @@ function build(id) {
             udPanel: t.udPanel !== false,
             screen: t.screen || [1920, 1080],
             decoding: t.decoding || null, // ex.: { "h264_1440p60": "sup", ... } copia o que a TV decodifica
+            languages: t.languages || null,
+            dpr: t.dpr || null,
         };
     }
     const tizen = PROFILES[id] && id !== 'tv' ? id : DEFAULT_PROFILE;
@@ -70,6 +72,8 @@ function build(id) {
         udPanel: true,
         screen: [1920, 1080],
         decoding: null,
+        languages: null,
+        dpr: null,
     };
 }
 

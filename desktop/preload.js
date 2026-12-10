@@ -82,6 +82,15 @@ if (P.hasWebapis) window.webapis = {
 try { Object.defineProperty(Navigator.prototype, 'userAgentData', { get: function () { return undefined; }, configurable: true }); } catch (e) {}
 try { Object.defineProperty(Navigator.prototype, 'platform', { get: function () { return P.platform; }, configurable: true }); } catch (e) {}
 
+// Clone da TV: idiomas, tela e densidade de pixels iguais aos da TV.
+if (P.languages) {
+    try { Object.defineProperty(Navigator.prototype, 'languages', { get: function () { return P.languages.slice(); }, configurable: true }); } catch (e) {}
+    try { Object.defineProperty(Navigator.prototype, 'language', { get: function () { return P.languages[0]; }, configurable: true }); } catch (e) {}
+}
+['width', 'availWidth'].forEach(function (k) { try { Object.defineProperty(Screen.prototype, k, { get: function () { return P.screen[0]; }, configurable: true }); } catch (e) {} });
+['height', 'availHeight'].forEach(function (k) { try { Object.defineProperty(Screen.prototype, k, { get: function () { return P.screen[1]; }, configurable: true }); } catch (e) {} });
+if (P.dpr) { try { Object.defineProperty(window, 'devicePixelRatio', { get: function () { return P.dpr; }, configurable: true }); } catch (e) {} }
+
 // Clone da TV: responde ao mediaCapabilities como a TV respondeu (o site usa isso p/ liberar 1440p).
 if (P.decoding && navigator.mediaCapabilities) {
     var nativeDecInfo = MediaCapabilities.prototype.decodingInfo;

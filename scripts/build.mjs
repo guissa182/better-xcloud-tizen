@@ -13,6 +13,9 @@ const userscript = await res.text();
 const bxVersion = (userscript.match(/@version\s+(\S+)/) || [])[1] || 'desconhecida';
 
 const prelude = await readFile(new URL('../src/tizen-prelude.js', import.meta.url), 'utf8');
+// Melhorias leves para o cliente novo (play.xbox.com); define window.__bxTvEnhance,
+// que o prelude chama. Vem antes do prelude para as teclas do painel terem prioridade.
+const tvEnhancements = await readFile(new URL('../src/tv-enhancements.js', import.meta.url), 'utf8');
 
 // Tudo dentro de uma IIFE com try/catch: o "throw" do prelude só interrompe a injeção
 // nos contextos errados, sem gerar erro na página.
@@ -20,6 +23,7 @@ const out = `/* Better xCloud ${bxVersion} (c) redphx, MIT - https://github.com/
  * Empacotado para TizenBrew. */
 (function () {
 try {
+${tvEnhancements}
 ${prelude}
 } catch (e) { return; }
 ${userscript}

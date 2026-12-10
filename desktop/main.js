@@ -25,7 +25,7 @@ let headersHooked = false;
 function createWindow() {
     app.userAgentFallback = profile.ua;
     const ses = session.fromPartition('persist:tizen');
-    ses.setUserAgent(profile.ua, 'pt-BR,pt');
+    ses.setUserAgent(profile.ua, (profile.languages || ['pt-BR', 'pt']).join(','));
     if (!headersHooked) {
         headersHooked = true;
         // O Chromium da TV não envia Client Hints: remove para não denunciar o PC.
@@ -62,7 +62,18 @@ function createWindow() {
         e.preventDefault();
         win.setTitle(`${win.webContents.getTitle()} — ${profile.label}`);
     });
-    win.setAspectRatio(16 / 9);
+    // Área do conteúdo sempre 16:9 (fora de tela cheia/maximizada), para a viewport ser
+    // 1920x1080 como na TV. O setAspectRatio do Electron no Windows conta a moldura.
+    const keep169 = () => {
+        if (win.isFullScreen() || win.isMaximized()) return;
+        const [cw, ch] = win.getContentSize();
+        const want = Math.round(cw * 9 / 16);
+        if (Math.abs(ch - want) > 1) win.setContentSize(cw, want);
+    };
+    keep169();
+    win.on('resized', keep169);
+    win.on('unmaximize', keep169);
+    win.on('leave-full-screen', keep169);
 
     // Mantém a viewport em 1920 px de largura, como na TV.
     const fitZoom = () => {

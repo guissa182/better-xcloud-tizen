@@ -76,12 +76,14 @@ function bxTizenInfo() {
     });
 }
 
+window.__bxTizenShowInfo = bxTizenInfo;
+
 // Teclas do controle remoto Samsung (registradas via "keys" no package.json).
 // Ficam ativas em qualquer página do xbox.com, mesmo se o Better xCloud quebrar.
 //   Voltar   (10009): volta uma página (só no www.xbox.com; o play.xbox.com trata sozinho)
 //   Vermelho (403):   apaga as configurações do Better xCloud e recarrega
 //   Verde    (404):   apaga TODOS os dados do xbox.com (precisa logar de novo) e recarrega
-//   Azul     (406):   mostra/fecha a tela de diagnóstico da TV
+//   Azul     (406):   abre/fecha o painel de melhorias de stream (tem o diagnóstico dentro)
 window.addEventListener('keydown', function (e) {
     var code = e.keyCode;
     if (code === 10009) {
@@ -95,7 +97,7 @@ window.addEventListener('keydown', function (e) {
     } else if (code === 406) {
         e.preventDefault();
         e.stopImmediatePropagation();
-        bxTizenInfo();
+        if (window.__bxTvOpenPanel) window.__bxTvOpenPanel(); else bxTizenInfo();
     } else if (code === 403) {
         e.preventDefault();
         Object.keys(localStorage).forEach(function (k) {
@@ -116,6 +118,9 @@ window.addEventListener('keydown', function (e) {
         location.href = 'https://www.xbox.com/pt-BR/play';
     }
 }, true);
+
+// Melhorias leves de stream (src/tv-enhancements.js): valem no cliente novo e no antigo.
+try { if (window.__bxTvEnhance) window.__bxTvEnhance(); } catch (err) {}
 
 // O Better xCloud só roda no site antigo, nas páginas /play (mesmo @match do userscript).
 if (bxHost !== 'www.xbox.com' || !/\/play/.test(location.pathname)) {

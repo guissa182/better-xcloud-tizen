@@ -56,6 +56,10 @@ do seu navegador não é afetada.
 | **8.0** | 2024 | **estável, padrão** |
 | 9.0 | 2025 | funciona (experimental) |
 | 10.0 | 2026 | funciona (experimental, user-agent estimado) |
+| tv | — | **clone da sua TV**, lido de `desktop/minha-tv.json` |
+
+O perfil `tv` usa os dados da tela de diagnóstico da TV (botão **Azul** no módulo do
+TizenBrew); veja `desktop/minha-tv.exemplo.json`. O `minha-tv.json` não vai para o git.
 
 Troque no painel F3 (item "Perfil da TV", Enter aplica e a janela reabre) ou force pela
 linha de comando: `npm run start:tizen9`, `npm run start:tizen10`, `npx electron . --tizen=8.0`.

@@ -43,6 +43,7 @@ function overrides() {
     }
     return o;
 }
+var flagHits = 0; // quantas vezes as flags entraram na configuração do site (aparece no painel)
 function patchConfig(root) {
     var hit = false, seen = 0;
     (function walk(o, depth) {
@@ -59,6 +60,7 @@ function patchConfig(root) {
         }
         for (var j = 0; j < keys.length; j++) walk(o[keys[j]], depth + 1);
     })(root, 0);
+    if (hit) flagHits++;
     return hit;
 }
 function installFlagHooks() {
@@ -206,6 +208,11 @@ function render() {
     html += '<div style="opacity:.6;font-size:22px;margin-top:20px">↻ = vale após recarregar. HEVC e perfil High melhoram a imagem sem pesar na TV. ' +
         'A nitidez usa a GPU e pode travar.</div>';
     if (dirty) html += '<div style="color:#9bf09b;font-size:24px;margin-top:8px">Há mudanças. Use "Aplicar e recarregar".</div>';
+    // Estado, para conferir na TV (que não tem console): versão do módulo, se as flags
+    // entraram na configuração do site e se o site reconhece a TV (senão recusa o stream).
+    html += '<div style="opacity:.5;font-size:20px;margin-top:14px">Módulo ' + (typeof BX_TIZEN_BUILD !== 'undefined' ? BX_TIZEN_BUILD : 'dev') +
+        ' · Flags do site: ' + (flagHits ? 'aplicadas (' + flagHits + '×)' : 'ainda NÃO aplicadas') +
+        ' · Modo TV: ' + (window.__bxTizenTvMode || '?') + '</div>';
     panel.innerHTML = html;
 }
 function change(dir) {

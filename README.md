@@ -20,11 +20,27 @@ node scripts/build.mjs 6.7.13   # versão específica
 Depois faça commit/push de `dist/`. O jsDelivr pode levar até ~12h para atualizar o cache
 (ou use `https://purge.jsdelivr.net/gh/guissa182/better-xcloud-tizen/dist/better-xcloud-tizen.js`).
 
+### A TV continua com o módulo antigo?
+O serviço do TizenBrew guarda o módulo **em memória** (pelo nome) e só baixa de novo quando
+o serviço reinicia. Desligar pelo controle não basta: segure o **Power** até a TV reiniciar
+(aparece o logo da Samsung). Para conferir qual build está rodando, aperte **Azul**: o rodapé
+do painel mostra `Módulo <versão> (<data do build>)`. Se o Azul abrir direto a tela de
+diagnóstico, é o módulo antigo.
+
+Se o reinício não resolver, adicione o módulo com outro nome, que tem cache próprio:
+`guissa182/better-xcloud-tizen@main` (ou `@<hash do commit>`).
+
+## "Não há suporte para streaming nesse dispositivo"
+O cliente de TV do `play.xbox.com` só libera o stream se reconhecer a TV: exige
+`window.tizen` (que não existe nas páginas abertas pelo TizenBrew) ou o cookie
+`px_TVMode=true`, o "modo TV" do próprio site. O módulo liga esse cookie e recarrega a
+página uma única vez. O rodapé do painel (Azul) mostra `Modo TV: cookie` quando está ativo.
+
 Projeto não oficial, sem vínculo com Microsoft, Xbox ou Samsung.
 
 ## Versão para PC (simulando a TV)
 A pasta [`desktop/`](desktop/) tem um app Electron que abre o xbox.com como se fosse a TV:
-user-agent do navegador Tizen, `tizen`/`webapis` simulados (modelo QN55Q60 do ano do perfil),
+user-agent do navegador Tizen, `tizen`/`webapis` simulados nos perfis genéricos (modelo QN55Q60 do ano do perfil),
 viewport 1920×1080 escalada para a janela e o mesmo `dist/better-xcloud-tizen.js`
 injetado no início do documento, como o TizenBrew faz.
 

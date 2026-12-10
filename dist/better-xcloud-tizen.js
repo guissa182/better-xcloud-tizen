@@ -2,6 +2,7 @@
  * Empacotado para TizenBrew. */
 (function () {
 try {
+var BX_TIZEN_BUILD = "1.3.0 (2026-12-10 01:04 UTC)";
 // Melhorias de qualidade leves para o cliente novo (play.xbox.com) rodando NA TV
 // pelo TizenBrew. Pensadas para TV de processador fraco: agem na negociação do
 // stream (flags do próprio site e preferência de codec), sem processar vídeo
@@ -47,6 +48,7 @@ function overrides() {
     }
     return o;
 }
+var flagHits = 0; // quantas vezes as flags entraram na configuração do site (aparece no painel)
 function patchConfig(root) {
     var hit = false, seen = 0;
     (function walk(o, depth) {
@@ -63,6 +65,7 @@ function patchConfig(root) {
         }
         for (var j = 0; j < keys.length; j++) walk(o[keys[j]], depth + 1);
     })(root, 0);
+    if (hit) flagHits++;
     return hit;
 }
 function installFlagHooks() {
@@ -210,6 +213,11 @@ function render() {
     html += '<div style="opacity:.6;font-size:22px;margin-top:20px">↻ = vale após recarregar. HEVC e perfil High melhoram a imagem sem pesar na TV. ' +
         'A nitidez usa a GPU e pode travar.</div>';
     if (dirty) html += '<div style="color:#9bf09b;font-size:24px;margin-top:8px">Há mudanças. Use "Aplicar e recarregar".</div>';
+    // Estado, para conferir na TV (que não tem console): versão do módulo, se as flags
+    // entraram na configuração do site e se o site reconhece a TV (senão recusa o stream).
+    html += '<div style="opacity:.5;font-size:20px;margin-top:14px">Módulo ' + (typeof BX_TIZEN_BUILD !== 'undefined' ? BX_TIZEN_BUILD : 'dev') +
+        ' · Flags do site: ' + (flagHits ? 'aplicadas (' + flagHits + '×)' : 'ainda NÃO aplicadas') +
+        ' · Modo TV: ' + (window.__bxTizenTvMode || '?') + '</div>';
     panel.innerHTML = html;
 }
 function change(dir) {
@@ -284,12 +292,37 @@ if (window.__bxTizenLoaded) {
 }
 window.__bxTizenLoaded = true;
 
+// "Não há suporte para streaming nesse dispositivo": o cliente de TV do play.xbox.com só
+// libera o stream se reconhecer a TV, e para isso exige window.tizen (que não existe nas
+// páginas abertas pelo TizenBrew) ou o cookie px_TVMode, o "modo TV" do próprio site.
+// Ligamos o cookie. O site o lê uma única vez ao iniciar, então na primeira vez a página
+// é recarregada (uma vez só; depois o cookie já está lá desde o começo).
+var bxTvMode = typeof tizen !== 'undefined' ? 'tizen' : 'não';
+if (bxHost === 'play.xbox.com' && typeof tizen === 'undefined') {
+    var bxTvModeRe = /(?:^|;\s*)px_TVMode=true(?:;|$)/;
+    var bxHadTvMode = bxTvModeRe.test(document.cookie);
+    try { document.cookie = 'px_TVMode=true; path=/; max-age=31536000; secure; samesite=lax'; } catch (err) {}
+    if (bxTvModeRe.test(document.cookie)) bxTvMode = 'cookie';
+    if (!bxHadTvMode && bxTvMode === 'cookie') {
+        var bxLastReload = 0;
+        try { bxLastReload = parseInt(sessionStorage.getItem('bxTizen.tvModeReload'), 10) || 0; } catch (err) {}
+        if (Date.now() - bxLastReload > 15000) { // trava contra laço de recarga
+            try { sessionStorage.setItem('bxTizen.tvModeReload', String(Date.now())); } catch (err) {}
+            location.reload();
+            throw new Error('[BxTizen] modo TV ligado, recarregando');
+        }
+    }
+}
+window.__bxTizenTvMode = bxTvMode;
+
 // Tela de diagnóstico (botão Azul): mostra os dados reais da TV para criar um clone
 // exato dela no app de PC (desktop/). Tire uma foto da tela e envie.
 function bxTizenInfo() {
     var old = document.getElementById('bx-tizen-info');
     if (old) { old.remove(); return; }
     var info = {
+        modulo: typeof BX_TIZEN_BUILD !== 'undefined' ? BX_TIZEN_BUILD : 'dev',
+        modoTV: bxTvMode,
         ua: navigator.userAgent,
         platform: navigator.platform,
         languages: (navigator.languages || []).join(','),

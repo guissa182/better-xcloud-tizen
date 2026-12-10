@@ -12,6 +12,11 @@ if (!res.ok) throw new Error(`Falha ao baixar ${url}: ${res.status}`);
 const userscript = await res.text();
 const bxVersion = (userscript.match(/@version\s+(\S+)/) || [])[1] || 'desconhecida';
 
+// Carimbo mostrado no painel (botão Azul) e no diagnóstico: permite conferir NA TV qual
+// build está rodando, já que o TizenBrew guarda o módulo antigo em memória.
+const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+const build = `${pkg.version} (${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC)`;
+
 const prelude = await readFile(new URL('../src/tizen-prelude.js', import.meta.url), 'utf8');
 // Melhorias leves para o cliente novo (play.xbox.com); define window.__bxTvEnhance,
 // que o prelude chama. Vem antes do prelude para as teclas do painel terem prioridade.
@@ -23,6 +28,7 @@ const out = `/* Better xCloud ${bxVersion} (c) redphx, MIT - https://github.com/
  * Empacotado para TizenBrew. */
 (function () {
 try {
+var BX_TIZEN_BUILD = ${JSON.stringify(build)};
 ${tvEnhancements}
 ${prelude}
 } catch (e) { return; }
